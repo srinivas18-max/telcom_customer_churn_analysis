@@ -1,4 +1,4 @@
-# Telcom Customer Churn Analysis
+# Telco Customer Churn Analysis
 
 An end-to-end analysis of why telecom customers leave and who is most at risk, using Python, SQL (SQLite) and machine learning.
 
@@ -8,7 +8,7 @@ A telecom company lost 26.58% of its customers. This project finds out which cus
 
 **Tools:** Python, pandas, NumPy, SQL (SQLite), matplotlib, seaborn, scikit-learn
 
-**Dataset:** IBM Telco Customer Churn sample data, 7,043 customers and 21 columns (7,032 rows after cleaning). Source: [Kaggle](https://www.kaggle.com/datasets/blastchar/telco-customer-churn)
+**Dataset:** IBM Telco Customer Churn sample data: 7,043 customers and 21 columns (7,032 rows after cleaning). Source: [Kaggle](https://www.kaggle.com/datasets/blastchar/telco-customer-churn)
 
 ## Key findings
 
@@ -20,10 +20,18 @@ A telecom company lost 26.58% of its customers. This project finds out which cus
 
 ![Churn by contract](images/02_churn_by_contract.png)
 ![Churn by tenure group](images/04_churn_by_tenure_group.png)
+![Churn by internet service and payment method](images/06_churn_internet_payment.png)
+
+## Methodology
+
+1. **Data cleaning:** converted `TotalCharges` from text to numeric and removed 11 rows with blank values (all new customers with tenure 0). Standardized labels such as "No internet service" and "No phone service".
+2. **SQL analysis:** loaded the cleaned data into SQLite and wrote 8 queries covering churn rate by contract, tenure, internet service, payment method and support services, revenue impact, and the high-risk segment (see `sql/churn_queries.sql`).
+3. **Visual exploration:** 8 charts covering the churn split, drivers, tenure, charges and correlations.
+4. **Feature engineering:** created `NumServices`, `HasSupport`, `AutoPay` and `AvgChargePerMonth`; encoded categorical variables; made a stratified 80/20 train-test split; scaled numeric features using statistics from the training set only, to avoid data leakage.
+5. **Modeling:** compared Logistic Regression and Random Forest, using class weights to handle the 73/27 class imbalance.
+6. **Business recommendations:** turned the findings into actions, with an illustrative estimate of the revenue at stake.
 
 ## Model results
-
-Two models were trained on an 80/20 stratified split, both using `class_weight="balanced"` to handle the 73/27 class imbalance.
 
 | Metric | Logistic Regression | Random Forest |
 |---|---|---|
@@ -33,10 +41,11 @@ Two models were trained on an 80/20 stratified split, both using `class_weight="
 | F1 | 0.607 | 0.626 |
 | ROC-AUC | 0.835 | 0.838 |
 
-**Chosen model: Random Forest.** It scored slightly higher on every metric and catches about 80% of churners. Accuracy was deliberately traded for recall, since predicting "stayed" for everyone would already score 73.4%.
+**Chosen model: Random Forest.** It scored slightly higher on every metric and catches about 80% of churners (300 of 374 in the test set). Accuracy was deliberately traded for recall, since predicting "stayed" for everyone would already score 73.4%.
 
 Ranking customers by predicted risk, the riskiest 20% contain **48.4% of all churners** (about 2.4x better than random targeting). Actual churn by risk tier: Low 6.8%, Medium 34.4%, High 64.2%.
 
+![Confusion matrices](images/09_confusion_matrices.png)
 ![ROC curve](images/10_roc_curve.png)
 ![Feature importance](images/11_feature_importance.png)
 
@@ -49,7 +58,7 @@ Ranking customers by predicted risk, the riskiest 20% contain **48.4% of all chu
 5. Review fiber optic pricing and service quality.
 6. Use the model's High-risk tier to decide who the retention team contacts first.
 
-**Illustrative impact:** if an offer keeps 20% of would-be churners in the high-risk segment (about 129 customers paying an average of 82.70 per month), roughly 127,600 in annual revenue is retained, before the cost of the offer.
+**Illustrative impact:** if an offer keeps 20% of would-be churners in the high-risk segment (about 129 of 643 customers, with an average monthly bill of 82.70), roughly 127,600 in annual revenue is retained, before the cost of the offer.
 
 ## Limitations
 
@@ -58,6 +67,13 @@ Ranking customers by predicted risk, the riskiest 20% contain **48.4% of all chu
 - Precision is about 0.5, so around half of flagged customers would not have left.
 - The data is one snapshot of one company, with no cost, offer or behavior data.
 - The recommended offers are untested, so an A/B test is the right next step.
+
+## Next steps
+
+- Run an A/B test of the contract offer on the high-risk tier
+- Tune the model and try gradient boosting (XGBoost / LightGBM)
+- Adjust the decision threshold to balance recall and precision
+- Add behavioral data such as support calls and usage trends
 
 ## Project structure
 
@@ -78,9 +94,9 @@ Ranking customers by predicted risk, the riskiest 20% contain **48.4% of all chu
 
 1. Clone the repository and open the folder.
 2. Install dependencies: `python -m pip install -r requirements.txt`
-3. Download the dataset from the link above and save it as `data/raw/Telco-Customer-Churn.xlsx`.
-4. Open `notebooks/01_churn_analysis.ipynb` and choose Run All.
+3. Get the dataset from the Kaggle link above and save it as `data/raw/Telco-Customer-Churn.xlsx`. Kaggle provides a CSV, so either save it as an Excel file with that name, or change the `pd.read_excel(...)` line in the notebook to `pd.read_csv(...)` with your CSV filename.
+4. Open `notebooks/01_churn_analysis.ipynb` and choose **Run All**. The notebook creates the cleaned data files and the SQLite database as it runs.
 
 ## Author
 
-**P.Srinivas**: [LinkedIn](https://www.linkedin.com/in/p-srinivas18)
+**P. Srinivas**: [LinkedIn](https://www.linkedin.com/in/p-srinivas18)
